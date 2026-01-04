@@ -1,5 +1,19 @@
 # Live Ops Dashboard — Fullstack Assignment (Angular 21 + Node.js, TypeScript)
 
+## IMPORTANT – Identificare candidat
+
+Te rugăm să completezi următoarele informații în acest repository:
+
+1. Creează un fișier numit CANDIDATE.md în root-ul proiectului
+2. Include următoarele informații:
+
+- Nume complet:
+- Email (acela folosit la aplicare):
+- Link profil GitHub:
+- Data începerii taskului:
+
+Acest pas este obligatoriu pentru ca noi să putem corela soluția cu aplicația ta.
+
 ## Overview
 
 You are asked to build a fullstack **Live Ops Dashboard** used by internal teams to manage **Incidents** and **Runbooks** (knowledge base), with **real-time updates**, **authentication**, and **role-based access control**.
