@@ -1,4 +1,5 @@
-  import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import { AuditAction } from '@liveops/shared';
 
 @Entity('audit_logs')
 export class AuditLogEntity {
@@ -9,19 +10,22 @@ export class AuditLogEntity {
   entityId!: string;
 
   @Column()
-  entityType!: string; // e.g., 'Incident'
+  entityType!: 'incident' | 'runbook' | 'user';
 
-  @Column()
-  action!: string; // e.g., 'status_change', 'created'
-
-  @Column('jsonb', { nullable: true })
-  payload!: any; // To store changes (old vs new)
+  @Column({
+    type: 'enum',
+    enum: AuditAction,
+  })
+  action!: AuditAction;
 
   @Column()
   actorId!: string;
 
   @Column()
-  actorName!: string;
+  actorUsername!: string;
+
+  @Column('simple-json', { nullable: true })
+  changes?: Record<string, any>;
 
   @CreateDateColumn()
   timestamp!: Date;

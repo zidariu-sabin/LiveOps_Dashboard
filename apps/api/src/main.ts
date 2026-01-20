@@ -5,6 +5,8 @@ import helmet from 'helmet';
 import dotenv from 'dotenv';
 import { AppDataSource } from './data-source';
 
+import authRoutes from './interfaces/http/routes/auth.routes';
+
 dotenv.config();
 
 const app = express();
@@ -14,7 +16,9 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
-app.get('/api/health', (req, res) => {
+app.use('/api/auth', authRoutes);
+
+app.get('/api/health', (req: express.Request, res: express.Response) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 

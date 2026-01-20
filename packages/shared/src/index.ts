@@ -45,3 +45,28 @@ export interface User {
   role: UserRole;
   createdAt: Date;
 }
+
+
+
+export enum AuditAction {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LOGIN = 'login',
+  LOGOUT = 'logout',
+}
+
+
+
+export interface AuditLog {
+  id: string;
+  entityId: string;
+  entityType: 'incident' | 'runbook' | 'user';
+  action: AuditAction;
+  actorId: string;
+  actorUsername: string; // Denormalized for easier display
+  changes?: Record<string, any>; // JSON blob of changes
+  timestamp: Date;
+}
+
+export * from './dtos';
