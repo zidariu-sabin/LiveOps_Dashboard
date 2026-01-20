@@ -1,0 +1,75 @@
+# Node / npm / npm workspaces
+node_modules/
+**/node_modules/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+package-lock.json.tmp
+
+# Build outputs
+dist/
+build/
+out/
+
+**/dist/
+**/build/
+**/out/
+
+# TypeScript
+*.tsbuildinfo
+
+# Angular
+.angular/
+**/.angular/
+
+# Angular build output (Angular 21)
+**/dist/
+**/coverage/
+
+# Angular cache
+**/.cache/
+
+# Express / Backend
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# Testing
+coverage/
+**/coverage/
+
+# Runtime / temp files
+tmp/
+temp/
+.cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor / IDE
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+.idea/
+*.iml
+
+# Lint / Formatter
+.eslintcache
+.stylelintcache
+
+# Monorepo tools (optional)
+.nx/
+.turbo/

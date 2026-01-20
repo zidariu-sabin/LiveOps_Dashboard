@@ -1,0 +1,29 @@
+{
+  "name": "liveops-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "eslint apps/*/src/**/*.ts",
+    "validate:architecture": "depcruise --config .dependency-cruiser.js apps",
+    "validate:types": "tsc --build --force",
+    "validate": "npm run validate:architecture && npm run validate:types && npm run lint",
+    "dev:api": "npm run dev -w @liveops/api",
+    "dev:web": "npm run start -w @liveops/web"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "dependency-cruiser": "^14.0.0",
+    "eslint": "^8.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "prettier": "^3.8.0",
+    "typescript": "^5.3.0"
+  }
+}
