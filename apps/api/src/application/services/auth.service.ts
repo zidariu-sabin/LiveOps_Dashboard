@@ -51,7 +51,8 @@ export class AuthService {
   }
 
   private generateAuthResponse(user: User): AuthResponseDto {
-    const payload: JwtPayload = { userId: user.id, username: user.username, role: user.role };
+    // Payload must match User interface for easier compatibility downstream
+    const payload: JwtPayload = { id: user.id, username: user.username, role: user.role };
     const accessToken = jwt.sign(
       payload,
       this.JWT_SECRET,

@@ -6,10 +6,10 @@ export class UserEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ unique: true })
+  @Column({ type: 'varchar', unique: true })
   username!: string;
 
-  @Column({ select: false }) // Don't return password by default
+  @Column({ type: 'varchar', select: false }) // Don't return password by default
   password!: string;
 
   @Column({

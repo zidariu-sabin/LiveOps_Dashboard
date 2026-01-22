@@ -16,10 +16,10 @@ export class IncidentEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   title!: string;
 
-  @Column('text')
+  @Column({ type: 'text' })
   description!: string;
 
   @Column({

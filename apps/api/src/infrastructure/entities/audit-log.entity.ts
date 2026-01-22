@@ -6,10 +6,10 @@ export class AuditLogEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   entityId!: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   entityType!: 'incident' | 'runbook' | 'user';
 
   @Column({
@@ -18,13 +18,13 @@ export class AuditLogEntity {
   })
   action!: AuditAction;
 
-  @Column()
+  @Column({ type: 'varchar' })
   actorId!: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   actorUsername!: string;
 
-  @Column('simple-json', { nullable: true })
+  @Column({ type: 'simple-json', nullable: true })
   changes?: Record<string, any>;
 
   @CreateDateColumn()

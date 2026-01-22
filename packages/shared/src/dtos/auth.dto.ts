@@ -21,7 +21,7 @@ export class AuthResponseDto {
 }
 
 export interface JwtPayload {
-  userId: string;
+  id: string;
   username: string;
   role: UserRole;
 }

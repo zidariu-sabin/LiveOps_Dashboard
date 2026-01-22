@@ -46,4 +46,8 @@ export class TypeOrmRunbookRepository implements RunbookRepository {
 
     return this.repo.save(runbook);
   }
+
+  async delete(id: string): Promise<void> {
+    await this.repo.delete(id);
+  }
 }

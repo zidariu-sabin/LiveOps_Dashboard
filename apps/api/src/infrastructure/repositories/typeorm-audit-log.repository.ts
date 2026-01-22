@@ -2,13 +2,20 @@ import { AuditLogRepository } from '../../domain/repositories/audit-log.reposito
 import { AuditLogEntity } from '../entities/audit-log.entity';
 import { AppDataSource } from '../../data-source';
 import { AuditLog } from '@liveops/shared';
-import { Repository } from 'typeorm';
+import { Repository, EntityManager } from 'typeorm';
 
 export class TypeOrmAuditLogRepository implements AuditLogRepository {
   private repo: Repository<AuditLogEntity>;
 
   constructor() {
     this.repo = AppDataSource.getRepository(AuditLogEntity);
+  }
+
+  private getRepo(tx?: unknown): Repository<AuditLogEntity> {
+    if (tx && (tx as EntityManager).getRepository) {
+      return (tx as EntityManager).getRepository(AuditLogEntity);
+    }
+    return this.repo;
   }
 
   async findByEntity(entityId: string): Promise<AuditLog[]> {
@@ -18,8 +25,9 @@ export class TypeOrmAuditLogRepository implements AuditLogRepository {
     });
   }
 
-  async create(auditLogData: Omit<AuditLog, 'id' | 'timestamp'>): Promise<AuditLog> {
-    const auditLog = this.repo.create(auditLogData);
-    return this.repo.save(auditLog);
+  async create(auditLogData: Omit<AuditLog, 'id' | 'timestamp'>, tx?: unknown): Promise<AuditLog> {
+    const repo = this.getRepo(tx);
+    const auditLog = repo.create(auditLogData);
+    return repo.save(auditLog);
   }
 } 

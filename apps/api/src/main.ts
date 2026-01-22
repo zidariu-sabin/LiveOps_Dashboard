@@ -6,6 +6,8 @@ import dotenv from 'dotenv';
 import { AppDataSource } from './data-source';
 
 import authRoutes from './interfaces/http/routes/auth.routes';
+import incidentRoutes from './interfaces/http/routes/incident.routes';
+import runbookRoutes from './interfaces/http/routes/runbook.routes';
 
 dotenv.config();
 
@@ -17,6 +19,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/incidents', incidentRoutes);
+app.use('/api/runbooks', runbookRoutes);
 
 app.get('/api/health', (req: express.Request, res: express.Response) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

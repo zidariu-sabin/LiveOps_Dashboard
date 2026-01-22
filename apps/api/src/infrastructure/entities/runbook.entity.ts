@@ -6,13 +6,13 @@ export class RunbookEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   title!: string;
 
-  @Column('text')
+  @Column({ type: 'text' })
   content!: string;
 
-  @Column('simple-array')
+  @Column({ type: 'simple-array' })
   tags!: string[];
 
   @ManyToMany(() => IncidentEntity, (incident) => incident.runbooks)

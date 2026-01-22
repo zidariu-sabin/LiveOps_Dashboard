@@ -26,6 +26,7 @@ export interface Incident {
   status: IncidentStatus;
   severity: IncidentSeverity;
   version: number;
+  runbooks?: Runbook[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +36,7 @@ export interface Runbook {
   title: string;
   content: string;
   tags: string[];
+  incidents?: Incident[];
   createdAt: Date;
   updatedAt: Date;
 }
