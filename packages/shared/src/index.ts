@@ -72,3 +72,4 @@ export interface AuditLog {
 }
 
 export * from './dtos';
+export * from './real-time';

@@ -4,6 +4,7 @@ import { IncidentService } from '../../../application/services/incident.service'
 import { TypeOrmIncidentRepository } from '../../../infrastructure/repositories/typeorm-incident.repository';
 import { TypeOrmAuditLogRepository } from '../../../infrastructure/repositories/typeorm-audit-log.repository';
 import { TypeOrmRunbookRepository } from '../../../infrastructure/repositories/typeorm-runbook.repository';
+import { WebSocketRealTimeService } from '../../../infrastructure/services/websocket-real-time.service';
 import { authenticateToken, authorizeRole } from '../middlewares/auth.middleware';
 import { validationMiddleware } from '../middlewares/validation.middleware';
 import { ApiCreateIncidentDto, ApiUpdateIncidentDto } from '../dtos/incident.dto';
@@ -12,7 +13,8 @@ import { UserRole } from '@liveops/shared';
 const incidentRepository = new TypeOrmIncidentRepository();
 const runbookRepository = new TypeOrmRunbookRepository();
 const auditLogRepository = new TypeOrmAuditLogRepository();
-const incidentService = new IncidentService(incidentRepository, runbookRepository, auditLogRepository);
+export const realTimeService = new WebSocketRealTimeService();
+const incidentService = new IncidentService(incidentRepository, runbookRepository, auditLogRepository, realTimeService);
 const incidentController = new IncidentController(incidentService);
 
 const router = Router();

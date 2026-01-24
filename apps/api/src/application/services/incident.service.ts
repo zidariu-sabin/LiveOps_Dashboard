@@ -1,14 +1,16 @@
 import { IncidentRepository } from '../../domain/repositories/incident.repository';
 import { AuditLogRepository } from '../../domain/repositories/audit-log.repository';
 import { RunbookRepository } from '../../domain/repositories/runbook.repository';
-import { Incident, IncidentStatus, AuditAction, User } from '@liveops/shared';
+import { RealTimeService } from '../../domain/interfaces/real-time.service';
+import { Incident, IncidentStatus, AuditAction, User, RealTimeEvent } from '@liveops/shared';
 import { AppDataSource } from '../../data-source';
 
 export class IncidentService {
   constructor(
     private incidentRepo: IncidentRepository,
     private runbookRepo: RunbookRepository,
-    private auditLogRepo: AuditLogRepository
+    private auditLogRepo: AuditLogRepository,
+    private realTimeService: RealTimeService
   ) {}
 
   async findAll(limit: number, offset: number): Promise<Incident[]> {
@@ -33,6 +35,7 @@ export class IncidentService {
         changes: data,
       }, tx);
 
+      this.realTimeService.notify(RealTimeEvent.INCIDENT_CREATED, incident);
       return incident;
     });
   }
@@ -72,6 +75,7 @@ export class IncidentService {
         }, tx);
       }
 
+      this.realTimeService.notify(RealTimeEvent.INCIDENT_UPDATED, updatedIncident);
       return updatedIncident;
     });
   }
@@ -99,6 +103,7 @@ export class IncidentService {
       }, tx);
 
       const closedIncident = await this.incidentRepo.findById(id);
+      this.realTimeService.notify(RealTimeEvent.INCIDENT_UPDATED, closedIncident);
       return closedIncident!;
     });
   }
@@ -127,6 +132,10 @@ export class IncidentService {
         actorUsername: user.username,
         changes: { runbooks: { added: runbookId, title: runbook.title } },
       }, tx);
+
+      // Fetch fresh incident for notification
+      const updatedIncident = await this.incidentRepo.findById(incidentId);
+      this.realTimeService.notify(RealTimeEvent.INCIDENT_UPDATED, updatedIncident);
     });
   }
 
@@ -150,6 +159,10 @@ export class IncidentService {
         actorUsername: user.username,
         changes: { runbooks: { removed: runbookId, title: runbook?.title || 'Unknown' } },
       }, tx);
+
+      // Fetch fresh incident for notification
+      const updatedIncident = await this.incidentRepo.findById(incidentId);
+      this.realTimeService.notify(RealTimeEvent.INCIDENT_UPDATED, updatedIncident);
     });
   }
 

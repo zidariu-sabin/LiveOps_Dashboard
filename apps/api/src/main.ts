@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 import { AppDataSource } from './data-source';
 
 import authRoutes from './interfaces/http/routes/auth.routes';
-import incidentRoutes from './interfaces/http/routes/incident.routes';
+import incidentRoutes, { realTimeService } from './interfaces/http/routes/incident.routes';
 import runbookRoutes from './interfaces/http/routes/runbook.routes';
 
 dotenv.config();
@@ -29,9 +29,10 @@ app.get('/api/health', (req: express.Request, res: express.Response) => {
 AppDataSource.initialize()
   .then(() => {
     console.log('[API] Data Source has been initialized!');
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
       console.log(`[API] Server running on http://localhost:${port}`);
     });
+    realTimeService.initialize(server);
   })
   .catch((err) => {
     console.error('[API] Error during Data Source initialization', err);
