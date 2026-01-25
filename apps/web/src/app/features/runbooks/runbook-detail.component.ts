@@ -1,98 +1,223 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { LucideAngularModule, Edit, Clock, Tag } from 'lucide-angular';
+import { RouterModule, ActivatedRoute, Router } from '@angular/router';
+import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { LucideAngularModule, Edit, Clock, Tag, Save, X } from 'lucide-angular';
+import { RunbookService } from '../../core/services/runbook.service';
+import { Runbook, UpdateRunbookDto } from '@liveops/shared';
 import { format } from 'date-fns';
+import { Subject } from 'rxjs';
+import { takeUntil, switchMap } from 'rxjs/operators';
+
+import { ComponentCanDeactivate } from '../../core/guards/pending-changes.guard';
 
 @Component({
   selector: 'app-runbook-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideAngularModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    CommonModule, 
+    RouterModule, 
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatChipsModule,
+    MatSnackBarModule,
+    MatProgressSpinnerModule,
+    LucideAngularModule
+  ],
   template: `
-    <div class="space-y-6">
-      <!-- Breadcrumb (Simple Text for now) -->
+    <div class="space-y-6" *ngIf="runbook; else loading">
+      <!-- Breadcrumb -->
       <nav class="text-sm text-muted-foreground flex items-center gap-2">
         <a routerLink="/runbooks" class="hover:text-foreground transition-colors">Runbooks</a>
         <span>&gt;</span>
-        <span class="text-foreground font-mono">RUN-001</span>
+        <span class="text-foreground font-mono">{{ runbook.id }}</span>
       </nav>
 
-      <!-- Header -->
-      <div class="flex items-start justify-between">
+      <!-- View Mode Header -->
+      <div *ngIf="!isEditing" class="flex items-start justify-between">
         <div>
-            <h1 class="text-3xl font-bold text-foreground mb-2">Database Recovery Procedures</h1>
+            <h1 class="text-3xl font-bold text-foreground mb-2">{{ runbook.title }}</h1>
             <div class="flex items-center gap-2 text-sm text-muted-foreground">
                 <lucide-icon [name]="Clock" class="w-4 h-4"></lucide-icon>
-                Updated {{ updatedDate }}
+                Updated {{ formatDate(runbook.updatedAt) }}
             </div>
         </div>
-        <button class="border border-border bg-transparent hover:bg-secondary text-foreground px-4 py-2 rounded-md flex items-center gap-2 font-medium transition-colors">
-            <lucide-icon [name]="Edit" class="w-4 h-4"></lucide-icon>
+        <button mat-stroked-button (click)="startEdit()">
+            <lucide-icon [name]="Edit" class="w-4 h-4 mr-2"></lucide-icon>
             Edit
         </button>
       </div>
 
-      <!-- Tags -->
-      <div class="flex gap-2">
-        <lucide-icon [name]="Tag" class="w-4 h-4 text-muted-foreground mt-1"></lucide-icon>
-        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground font-mono text-xs">database</span>
-        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground font-mono text-xs">recovery</span>
-        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground font-mono text-xs">postgresql</span>
+      <!-- Edit Mode Header -->
+      <div *ngIf="isEditing" class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-foreground">Edit Runbook</h1>
+        <div class="flex gap-2">
+            <button mat-button (click)="cancelEdit()">Cancel</button>
+            <button mat-flat-button color="primary" (click)="saveChanges()" [disabled]="form.invalid || isSaving">
+                <lucide-icon [name]="Save" class="w-4 h-4 mr-2"></lucide-icon>
+                {{ isSaving ? 'Saving...' : 'Save' }}
+            </button>
+        </div>
       </div>
 
-      <!-- Content Card -->
-      <div class="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
+      <!-- View Mode Tags -->
+      <div *ngIf="!isEditing" class="flex flex-wrap gap-2">
+        <lucide-icon [name]="Tag" class="w-4 h-4 text-muted-foreground mt-1"></lucide-icon>
+        <span *ngFor="let tag of runbook.tags" class="inline-flex items-center px-2 py-0.5 rounded-md bg-secondary text-secondary-foreground font-mono text-xs">
+            {{ tag }}
+        </span>
+      </div>
+
+      <!-- Edit Mode Form -->
+      <div *ngIf="isEditing" [formGroup]="form" class="space-y-4">
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Title</mat-label>
+            <input matInput formControlName="title">
+            <mat-error *ngIf="form.get('title')?.hasError('required')">Title is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Tags (comma separated)</mat-label>
+            <input matInput formControlName="tags">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Content (Markdown)</mat-label>
+            <textarea matInput formControlName="content" rows="15" class="font-mono text-sm"></textarea>
+            <mat-error *ngIf="form.get('content')?.hasError('required')">Content is required</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- View Mode Content -->
+      <div *ngIf="!isEditing" class="bg-card border border-border rounded-lg overflow-hidden shadow-sm">
         <div class="border-b border-border p-4 bg-secondary/30">
-            <span class="text-sm text-muted-foreground">Created Jan 10, 2024</span>
+            <span class="text-sm text-muted-foreground">Created {{ formatDate(runbook.createdAt) }}</span>
         </div>
-        <div class="p-6 prose prose-invert max-w-none">
-            <!-- Mock Markdown Content -->
-            <h2 class="text-xl font-semibold text-foreground mt-6 mb-3 border-b border-border pb-2">Overview</h2>
-            <p class="text-muted-foreground leading-relaxed mb-4">
-                This runbook describes the procedure for recovering the primary PostgreSQL cluster in case of catastrophic failure or data corruption.
-            </p>
-
-            <h3 class="text-lg font-medium text-foreground mt-4 mb-2">Prerequisites</h3>
-            <ul class="list-disc list-inside space-y-1 mb-4 text-muted-foreground">
-                <li>Access to the AWS Console</li>
-                <li><code>kubectl</code> access to the production cluster</li>
-                <li>PGP keys for decrypting secrets</li>
-            </ul>
-
-            <h3 class="text-lg font-medium text-foreground mt-4 mb-2">Steps</h3>
-            <ol class="list-decimal list-inside space-y-1 mb-4 text-muted-foreground">
-                <li>Identify the failure mode (Hardware vs Software).</li>
-                <li>Stop the application pods to prevent further writes.</li>
-                <li>Restore the latest snapshot to a new instance.</li>
-            </ol>
-
-            <div class="rounded-lg my-4 bg-secondary/50 p-4 font-mono text-sm text-foreground overflow-x-auto">
-                kubectl scale deployment api-server --replicas=0
-            </div>
-
-            <blockquote class="border-l-4 border-primary pl-4 italic text-muted-foreground my-4">
-                Ensure you have notified the stakeholders before initiating recovery.
-            </blockquote>
+        <div class="p-6 whitespace-pre-wrap font-sans text-muted-foreground leading-relaxed">
+            {{ runbook.content }}
         </div>
       </div>
     </div>
-  `,
-  styles: [`
-    .text-foreground { color: hsl(210 40% 98%); }
-    .text-muted-foreground { color: hsl(215 20% 55%); }
-    .bg-card { background-color: hsl(222 47% 8%); }
-    .bg-secondary { background-color: hsl(222 30% 14%); }
-    .text-secondary-foreground { color: hsl(210 40% 98%); }
-    .border-border { border-color: hsl(222 30% 18%); }
-    .border-primary { border-color: hsl(187 85% 53%); }
-  `]
+
+    <ng-template #loading>
+        <div class="flex items-center justify-center min-h-[400px]">
+            <mat-spinner diameter="40"></mat-spinner>
+        </div>
+    </ng-template>
+  `
 })
-export class RunbookDetailComponent {
+export class RunbookDetailComponent implements OnInit, OnDestroy, ComponentCanDeactivate {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private runbookService = inject(RunbookService);
+  private fb = inject(FormBuilder);
+  private snackBar = inject(MatSnackBar);
+  private cdr = inject(ChangeDetectorRef);
+
   readonly Edit = Edit;
   readonly Clock = Clock;
   readonly Tag = Tag;
+  readonly Save = Save;
+  readonly X = X;
 
-  get updatedDate() {
-    return format(new Date(Date.now() - 1000 * 60 * 60 * 24 * 5), 'MMM d, yyyy');
+  runbook: Runbook | null = null;
+  form!: FormGroup;
+  isEditing = false;
+  isSaving = false;
+
+  private destroy$ = new Subject<void>();
+
+  canDeactivate(): boolean {
+    if (this.isEditing && this.form.dirty && !this.isSaving) {
+        return confirm('You have unsaved changes. Are you sure you want to leave?');
+    }
+    return true;
+  }
+
+  ngOnInit() {
+    this.form = this.fb.group({
+        title: ['', Validators.required],
+        content: ['', Validators.required],
+        tags: ['']
+    });
+
+    this.route.paramMap.pipe(
+        switchMap(params => {
+            const id = params.get('id');
+            if (!id) throw new Error('No ID');
+            return this.runbookService.findOne(id);
+        }),
+        takeUntil(this.destroy$)
+    ).subscribe({
+        next: (runbook) => {
+            this.runbook = runbook;
+            this.cdr.markForCheck();
+        },
+        error: () => this.router.navigate(['/runbooks'])
+    });
+  }
+
+  startEdit() {
+    if (!this.runbook) return;
+    this.form.setValue({
+        title: this.runbook.title,
+        content: this.runbook.content,
+        tags: this.runbook.tags.join(', ')
+    });
+    this.isEditing = true;
+    this.cdr.markForCheck();
+  }
+
+  cancelEdit() {
+    this.isEditing = false;
+    this.form.reset();
+    this.cdr.markForCheck();
+  }
+
+  saveChanges() {
+    if (!this.runbook || this.form.invalid) return;
+
+    this.isSaving = true;
+    this.cdr.markForCheck();
+    const formValue = this.form.value;
+    
+    const updates: UpdateRunbookDto = {
+        title: formValue.title,
+        content: formValue.content,
+        tags: formValue.tags.split(',').map((t: string) => t.trim()).filter((t: string) => t.length > 0)
+    };
+
+    this.runbookService.update(this.runbook.id, updates).subscribe({
+        next: (updated) => {
+            this.runbook = updated;
+            this.isEditing = false;
+            this.isSaving = false;
+            this.snackBar.open('Runbook updated', 'Close', { duration: 3000 });
+            this.cdr.markForCheck();
+        },
+        error: () => {
+            this.isSaving = false;
+            this.snackBar.open('Failed to update runbook', 'Close', { duration: 3000 });
+            this.cdr.markForCheck();
+        }
+    });
+  }
+
+  formatDate(date: Date | string) {
+    return format(new Date(date), 'MMM d, yyyy');
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

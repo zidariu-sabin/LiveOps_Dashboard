@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
-import { LucideAngularModule, AlertTriangle, LayoutDashboard, BookOpen, LogOut } from 'lucide-angular';
+import { LucideAngularModule, AlertTriangle, BookOpen, LogOut } from 'lucide-angular';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -23,12 +24,6 @@ import { LucideAngularModule, AlertTriangle, LayoutDashboard, BookOpen, LogOut }
 
       <!-- Navigation -->
       <mat-nav-list class="flex-1 pt-2">
-        <a mat-list-item routerLink="/dashboard" routerLinkActive="!bg-sidebar-accent !text-primary" class="mx-2 rounded-md transition-colors hover:bg-sidebar-accent">
-          <div class="flex items-center gap-3">
-            <lucide-icon [name]="LayoutDashboard" class="w-4 h-4"></lucide-icon>
-            <span class="text-sm font-medium">Dashboard</span>
-          </div>
-        </a>
         <a mat-list-item routerLink="/incidents" routerLinkActive="!bg-sidebar-accent !text-primary" class="mx-2 rounded-md transition-colors hover:bg-sidebar-accent">
           <div class="flex items-center gap-3">
             <lucide-icon [name]="AlertTriangle" class="w-4 h-4"></lucide-icon>
@@ -45,7 +40,7 @@ import { LucideAngularModule, AlertTriangle, LayoutDashboard, BookOpen, LogOut }
 
       <!-- Footer -->
       <div class="p-4 border-t border-sidebar-border">
-        <button class="w-full flex items-center gap-3 px-4 py-2 rounded-md hover:bg-sidebar-accent transition-colors text-sm font-medium text-muted-foreground hover:text-foreground">
+        <button (click)="logout()" class="w-full flex items-center gap-3 px-4 py-2 rounded-md hover:bg-sidebar-accent transition-colors text-sm font-medium text-muted-foreground hover:text-foreground">
           <lucide-icon [name]="LogOut" class="w-4 h-4"></lucide-icon>
           Sign Out
         </button>
@@ -63,8 +58,13 @@ import { LucideAngularModule, AlertTriangle, LayoutDashboard, BookOpen, LogOut }
   `]
 })
 export class AppSidebarComponent {
+  private authService = inject(AuthService);
+
   readonly AlertTriangle = AlertTriangle;
-  readonly LayoutDashboard = LayoutDashboard;
   readonly BookOpen = BookOpen;
   readonly LogOut = LogOut;
+
+  logout() {
+    this.authService.logout();
+  }
 }

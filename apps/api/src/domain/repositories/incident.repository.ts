@@ -1,7 +1,13 @@
-import { Incident } from '@liveops/shared';
+import { Incident, IncidentStatus, IncidentSeverity } from '@liveops/shared';
+
+export interface IncidentFilters {
+  status?: IncidentStatus;
+  severity?: IncidentSeverity;
+  search?: string;
+}
 
 export interface IncidentRepository {
-  findAll(limit: number, offset: number): Promise<Incident[]>;
+  findAll(limit: number, offset: number, filters?: IncidentFilters): Promise<{ data: Incident[]; total: number }>;
   findById(id: string): Promise<Incident | null>;
   create(incident: Omit<Incident, 'id' | 'createdAt' | 'updatedAt' | 'version'>, tx?: unknown): Promise<Incident>;
   update(id: string, incident: Partial<Incident>, version: number, tx?: unknown): Promise<Incident>;

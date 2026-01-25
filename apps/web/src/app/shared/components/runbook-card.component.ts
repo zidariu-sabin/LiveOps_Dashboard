@@ -3,14 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { LucideAngularModule, BookOpen, Clock, Tag } from 'lucide-angular';
 import { formatDistanceToNow } from 'date-fns';
-
-export interface Runbook {
-  id: string;
-  title: string;
-  description?: string;
-  tags: string[];
-  updatedAt: string;
-}
+import { Runbook } from '@liveops/shared';
 
 @Component({
   selector: 'app-runbook-card',
@@ -25,7 +18,7 @@ export interface Runbook {
           {{ runbook.title }}
         </h3>
         <p class="text-sm text-muted-foreground line-clamp-2">
-          {{ runbook.description || 'No description provided.' }}
+          {{ runbook.content }}
         </p>
       </div>
       <div class="mt-4 flex items-center justify-between text-xs text-muted-foreground">

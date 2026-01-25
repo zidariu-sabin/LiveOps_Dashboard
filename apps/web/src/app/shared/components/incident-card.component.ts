@@ -2,18 +2,10 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { LucideAngularModule, Clock, Hash } from 'lucide-angular';
-import { SeverityBadgeComponent, IncidentSeverity } from './severity-badge.component';
-import { StatusBadgeComponent, IncidentStatus } from './status-badge.component';
+import { SeverityBadgeComponent } from './severity-badge.component';
+import { StatusBadgeComponent } from './status-badge.component';
 import { formatDistanceToNow } from 'date-fns';
-
-export interface Incident {
-  id: string;
-  title: string;
-  description: string;
-  status: IncidentStatus;
-  severity: IncidentSeverity;
-  createdAt: string;
-}
+import { Incident } from '@liveops/shared';
 
 @Component({
   selector: 'app-incident-card',

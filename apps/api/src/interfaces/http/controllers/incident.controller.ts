@@ -3,7 +3,8 @@ import { IncidentService } from '../../../application/services/incident.service'
 import { ApiCreateIncidentDto, ApiUpdateIncidentDto } from '../dtos/incident.dto';
 import { AuthRequest } from '../middlewares/auth.middleware';
 
-import { IncidentStatus } from '@liveops/shared';
+import { IncidentStatus, IncidentSeverity } from '@liveops/shared';
+import { IncidentFilters } from '../../../domain/repositories/incident.repository';
 
 export class IncidentController {
   constructor(private incidentService: IncidentService) {}
@@ -12,7 +13,13 @@ export class IncidentController {
     try {
       const limit = parseInt(req.query['limit'] as string) || 20;
       const offset = parseInt(req.query['offset'] as string) || 0;
-      const incidents = await this.incidentService.findAll(limit, offset);
+      
+      const filters: IncidentFilters = {};
+      if (req.query['status']) filters.status = req.query['status'] as IncidentStatus;
+      if (req.query['severity']) filters.severity = req.query['severity'] as IncidentSeverity;
+      if (req.query['search']) filters.search = req.query['search'] as string;
+
+      const incidents = await this.incidentService.findAll(limit, offset, filters);
       res.json(incidents);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -117,6 +124,16 @@ export class IncidentController {
       } else {
         res.status(500).json({ message: error.message });
       }
+    }
+  };
+
+  getAuditLogs = async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const logs = await this.incidentService.findAuditLogs(id!);
+      res.json(logs);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   };
 }

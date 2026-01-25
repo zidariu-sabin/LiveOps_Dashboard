@@ -4,6 +4,9 @@
   "type": "module",
   "scripts": {
     "ng": "ng",
+    "config": "node scripts/generate-config.js",
+    "prestart": "npm run config",
+    "prebuild": "npm run config",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
@@ -46,6 +49,7 @@
     "@angular/compiler-cli": "^21.1.0",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^20.19.30",
+    "dotenv": "^16.6.1",
     "jsdom": "^27.1.0",
     "tailwind": "^4.0.0",
     "tailwindcss": "^4.1.18",

@@ -1,8 +1,8 @@
-import { IncidentRepository } from '../../domain/repositories/incident.repository';
+import { IncidentFilters, IncidentRepository } from '../../domain/repositories/incident.repository';
 import { IncidentEntity } from '../entities/incident.entity';
 import { AppDataSource } from '../../data-source';
 import { Incident, IncidentStatus } from '@liveops/shared';
-import { Repository, EntityManager } from 'typeorm';
+import { Repository, EntityManager, ILike } from 'typeorm';
 
 export class TypeOrmIncidentRepository implements IncidentRepository {
   private repo: Repository<IncidentEntity>;
@@ -18,12 +18,55 @@ export class TypeOrmIncidentRepository implements IncidentRepository {
     return this.repo;
   }
 
-  async findAll(limit: number, offset: number): Promise<Incident[]> {
-    return this.repo.find({
+  async findAll(limit: number, offset: number, filters?: IncidentFilters): Promise<{ data: Incident[]; total: number }> {
+    const where: any = {};
+
+    if (filters?.status) {
+      where.status = filters.status;
+    }
+
+    if (filters?.severity) {
+      where.severity = filters.severity;
+    }
+
+    if (filters?.search) {
+      where.title = ILike(`%${filters.search}%`);
+      // Note: If you want to search description too, you'd need an array of where conditions or a query builder.
+      // For simplicity in this assignment, searching title is sufficient or we can switch to array for OR logic.
+    }
+
+    // Handle Search OR logic (Title OR Description) if search is present
+    if (filters?.search) {
+       return this.findAllWithSearch(limit, offset, filters);
+    }
+
+    const [data, total] = await this.repo.findAndCount({
+      where,
       take: limit,
       skip: offset,
       order: { createdAt: 'DESC' },
     });
+    return { data, total };
+  }
+
+  private async findAllWithSearch(limit: number, offset: number, filters: IncidentFilters): Promise<{ data: Incident[]; total: number }> {
+     const search = `%${filters.search}%`;
+     
+     // Base where for status/severity
+     const baseWhere: any = {};
+     if (filters.status) baseWhere.status = filters.status;
+     if (filters.severity) baseWhere.severity = filters.severity;
+
+     const [data, total] = await this.repo.findAndCount({
+        where: [
+            { ...baseWhere, title: ILike(search) },
+            { ...baseWhere, description: ILike(search) }
+        ],
+        take: limit,
+        skip: offset,
+        order: { createdAt: 'DESC' },
+     });
+     return { data, total };
   }
 
   async findById(id: string): Promise<Incident | null> {

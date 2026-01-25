@@ -71,5 +71,5 @@ export interface AuditLog {
   timestamp: Date;
 }
 
-export * from './dtos';
+export * from './dtos/index';
 export * from './real-time';

@@ -1,4 +1,4 @@
-import { IncidentRepository } from '../../domain/repositories/incident.repository';
+import { IncidentRepository, IncidentFilters } from '../../domain/repositories/incident.repository';
 import { AuditLogRepository } from '../../domain/repositories/audit-log.repository';
 import { RunbookRepository } from '../../domain/repositories/runbook.repository';
 import { RealTimeService } from '../../domain/interfaces/real-time.service';
@@ -13,8 +13,8 @@ export class IncidentService {
     private realTimeService: RealTimeService
   ) {}
 
-  async findAll(limit: number, offset: number): Promise<Incident[]> {
-    return this.incidentRepo.findAll(limit, offset);
+  async findAll(limit: number, offset: number, filters?: IncidentFilters): Promise<{ data: Incident[]; total: number }> {
+    return this.incidentRepo.findAll(limit, offset, filters);
   }
 
   async findById(id: string): Promise<Incident | null> {
@@ -164,6 +164,10 @@ export class IncidentService {
       const updatedIncident = await this.incidentRepo.findById(incidentId);
       this.realTimeService.notify(RealTimeEvent.INCIDENT_UPDATED, updatedIncident);
     });
+  }
+
+  async findAuditLogs(incidentId: string): Promise<any[]> {
+    return this.auditLogRepo.findByEntity(incidentId);
   }
 
   private validateStatusTransition(current: IncidentStatus, next: IncidentStatus): void {

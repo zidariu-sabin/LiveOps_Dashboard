@@ -23,6 +23,7 @@ router.use(authenticateToken);
 
 router.get('/', incidentController.getAll);
 router.get('/:id', incidentController.getOne);
+router.get('/:id/audit-logs', incidentController.getAuditLogs);
 
 router.post(
   '/',
