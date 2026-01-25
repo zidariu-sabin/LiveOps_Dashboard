@@ -24,8 +24,6 @@ export class IncidentService {
   async create(data: Omit<Incident, 'id' | 'createdAt' | 'updatedAt' | 'version' | 'runbooks'>, user: User): Promise<Incident> {
     return AppDataSource.transaction(async (tx) => {
       const incident = await this.incidentRepo.create(data, tx);
-      console.log('Created incident:', incident);
-      console.log('By User:', user);
       await this.auditLogRepo.create({
         entityId: incident.id,
         entityType: 'incident',
