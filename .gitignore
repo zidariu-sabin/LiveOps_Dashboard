@@ -73,3 +73,7 @@ Desktop.ini
 # Monorepo tools (optional)
 .nx/
 .turbo/
+
+.idea
+build
+dist
